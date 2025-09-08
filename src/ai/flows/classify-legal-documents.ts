@@ -17,11 +17,12 @@ const ClassifyLegalDocumentInputSchema = z.object({
 export type ClassifyLegalDocumentInput = z.infer<typeof ClassifyLegalDocumentInputSchema>;
 
 const ClassifyLegalDocumentOutputSchema = z.object({
+  isLegal: z.boolean().describe('Whether the document appears to be a legal document.'),
   category: z
     .string()
     .describe(
-      'The predicted category of the legal document (e.g., NDA, Lease Agreement, Employment Contract, Service Agreement).' + 
-      'If the document does not fit any of the specified categories, respond with "Other".'
+      'The predicted category of the legal document (e.g., NDA, Lease Agreement, Employment Contract, Service Agreement).' +
+        'If the document does not fit any of the specified categories, respond with "Other".'
     ),
 });
 export type ClassifyLegalDocumentOutput = z.infer<typeof ClassifyLegalDocumentOutputSchema>;
@@ -36,7 +37,11 @@ const prompt = ai.definePrompt({
   name: 'classifyLegalDocumentPrompt',
   input: {schema: ClassifyLegalDocumentInputSchema},
   output: {schema: ClassifyLegalDocumentOutputSchema},
-  prompt: `You are an expert in legal document classification. Given the text of a legal document, you will classify it into one of the following categories: NDA, Lease Agreement, Employment Contract, Service Agreement, Other.
+  prompt: `You are an expert in legal document classification. First, determine if the provided text is from a legal document.
+  
+If it is not a legal document, set 'isLegal' to false and 'category' to "Non-Legal Document".
+
+If it is a legal document, set 'isLegal' to true and classify it into one of the following categories: NDA, Lease Agreement, Employment Contract, Service Agreement, Other.
 
 If the document text appears to be unreadable or gibberish (which may happen with incorrect file uploads), classify it as "Unreadable Document".
 

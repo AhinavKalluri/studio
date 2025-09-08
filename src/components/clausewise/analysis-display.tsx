@@ -26,6 +26,19 @@ export function AnalysisDisplay({ analysis, isLoading }: AnalysisDisplayProps) {
     );
   }
 
+  if (!analysis.classification.isLegal) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="font-headline">Analysis Result</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <p>The document does not appear to be a legal document.</p>
+            </CardContent>
+        </Card>
+    )
+  }
+
   return (
     <div className="space-y-6">
       <ClassificationDisplay classification={analysis.classification} />

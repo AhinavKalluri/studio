@@ -13,6 +13,8 @@ import {
   simplifyLegalClause,
 } from '@/ai/flows/simplify-legal-clauses';
 import { z } from 'zod';
+import pdf from 'pdf-parse';
+
 
 // Clause simplification often fails on short, non-legal text.
 // We'll use a simple heuristic to decide if we should even try.
@@ -31,6 +33,7 @@ export type AnalyzedClause = z.infer<typeof AnalyzedClauseSchema>;
 // Define the final analysis output structure
 const AnalysisResultSchema = z.object({
   classification: z.object({
+    isLegal: z.boolean(),
     category: z.string(),
   }),
   entities: z.object({
@@ -43,6 +46,36 @@ const AnalysisResultSchema = z.object({
   clauses: z.array(AnalyzedClauseSchema),
 });
 export type AnalysisResult = z.infer<typeof AnalysisResultSchema>;
+
+export async function analyzePdfDocument(
+  formData: FormData
+): Promise<{ data: AnalysisResult | null; error: string | null }> {
+    const file = formData.get('file') as File;
+    if (!file) {
+        return { data: null, error: 'No file uploaded.' };
+    }
+
+    try {
+        const arrayBuffer = await file.arrayBuffer();
+        const buffer = Buffer.from(arrayBuffer);
+        
+        let documentText = '';
+        if (file.type === 'application/pdf') {
+            const pdfData = await pdf(buffer);
+            documentText = pdfData.text;
+        } else if (file.type.startsWith('text/')) {
+            documentText = buffer.toString('utf-8');
+        } else {
+            return { data: null, error: `Unsupported file type: ${file.type}. Please upload a PDF or plain text file.` };
+        }
+
+        return await analyzeDocument(documentText);
+
+    } catch (e) {
+        console.error('Error parsing or analyzing document:', e);
+        return { data: null, error: 'Failed to parse the uploaded document. Please ensure it is a valid file.' };
+    }
+}
 
 
 export async function analyzeDocument(
@@ -57,6 +90,9 @@ export async function analyzeDocument(
     const classification = await classifyLegalDocument({ text: documentText });
     if (classification.category === 'Unreadable Document') {
         return { data: null, error: 'The uploaded file does not contain readable text. Please upload a plain text file (.txt, .md, etc.).' };
+    }
+    if (!classification.isLegal) {
+        return { data: { classification, entities: { parties: [], dates: [], obligations: [], monetaryValues: [], legalTerms: [] }, clauses: [] }, error: null };
     }
 
 

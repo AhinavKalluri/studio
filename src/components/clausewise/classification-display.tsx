@@ -1,10 +1,10 @@
-import type { ClassifyLegalDocumentOutput } from '@/ai/flows/classify-legal-documents';
+import type { AnalysisResult } from '@/app/actions';
 import { Badge } from '../ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-import { FileText, Building, Handshake, Briefcase, FileQuestion } from 'lucide-react';
+import { FileText, Building, Handshake, Briefcase, FileQuestion, ShieldCheck, ShieldAlert } from 'lucide-react';
 
 interface ClassificationDisplayProps {
-  classification: ClassifyLegalDocumentOutput;
+  classification: AnalysisResult['classification'];
 }
 
 const classificationIcons: Record<string, React.ReactNode> = {
@@ -16,7 +16,7 @@ const classificationIcons: Record<string, React.ReactNode> = {
 };
 
 export function ClassificationDisplay({ classification }: ClassificationDisplayProps) {
-  const icon = classificationIcons[classification.category] || classificationIcons['Other'];
+  const icon = classification.isLegal ? (classificationIcons[classification.category] || classificationIcons['Other']) : <ShieldAlert className="h-6 w-6 text-muted-foreground" />;
 
   return (
     <Card>

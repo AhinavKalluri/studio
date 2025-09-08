@@ -3,33 +3,28 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { LoaderCircle, Sparkles, UploadCloud, FileText, X } from 'lucide-react';
-import { analyzeDocument, type AnalysisResult } from '@/app/actions';
+import { analyzePdfDocument, type AnalysisResult } from '@/app/actions';
 import { AnalysisDisplay } from './analysis-display';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 
 export function DocumentAnalyzer() {
-  const [documentText, setDocumentText] = useState('');
+  const [file, setFile] = useState<File | null>(null);
   const [fileName, setFileName] = useState('');
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const text = e.target?.result as string;
-        setDocumentText(text);
-        setFileName(file.name);
-      };
-      reader.readAsText(file);
+    const selectedFile = event.target.files?.[0];
+    if (selectedFile) {
+        setFile(selectedFile);
+        setFileName(selectedFile.name);
     }
   };
 
   const handleAnalyze = async () => {
-    if (!documentText) {
+    if (!file) {
       toast({
         variant: 'destructive',
         title: 'No Document',
@@ -40,7 +35,10 @@ export function DocumentAnalyzer() {
     setIsLoading(true);
     setAnalysis(null);
     
-    const { data, error } = await analyzeDocument(documentText);
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const { data, error } = await analyzePdfDocument(formData);
 
     if (error) {
       toast({
@@ -57,7 +55,7 @@ export function DocumentAnalyzer() {
   };
   
   const clearFile = () => {
-    setDocumentText('');
+    setFile(null);
     setFileName('');
   };
 
@@ -70,7 +68,7 @@ export function DocumentAnalyzer() {
             <CardHeader>
               <CardTitle className="font-headline text-3xl">Analyze Your Document</CardTitle>
               <CardDescription>
-                Upload your legal document below. The AI will classify it, extract key entities, and simplify complex clauses.
+                Upload your legal document (PDF or .txt) below. The AI will classify it, extract key entities, and simplify complex clauses.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -101,11 +99,12 @@ export function DocumentAnalyzer() {
                     className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                     onChange={handleFileChange}
                     disabled={isLoading}
+                    accept=".pdf,.txt,.md"
                   />
                 </div>
               )}
               
-              <Button onClick={handleAnalyze} disabled={isLoading || !documentText.trim()} className="w-full">
+              <Button onClick={handleAnalyze} disabled={isLoading || !file} className="w-full">
                 {isLoading ? (
                   <LoaderCircle className="animate-spin" />
                 ) : (
