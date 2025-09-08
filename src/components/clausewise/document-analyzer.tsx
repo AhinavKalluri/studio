@@ -18,21 +18,13 @@ export function DocumentAnalyzer() {
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      if (file.type === 'text/plain') {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const text = e.target?.result as string;
-          setDocumentText(text);
-          setFileName(file.name);
-        };
-        reader.readAsText(file);
-      } else {
-        toast({
-          variant: 'destructive',
-          title: 'Unsupported File Type',
-          description: 'Please upload a .txt file.',
-        });
-      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = e.target?.result as string;
+        setDocumentText(text);
+        setFileName(file.name);
+      };
+      reader.readAsText(file);
     }
   };
 
@@ -96,7 +88,7 @@ export function DocumentAnalyzer() {
                 <div className="relative flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg border-input bg-background/50 hover:border-primary transition-colors">
                   <UploadCloud className="w-12 h-12 text-muted-foreground mb-4" />
                   <p className="text-center text-muted-foreground mb-2">
-                    Drag & drop a .txt file here, or click to select a file
+                    Drag & drop a file here, or click to select a file
                   </p>
                   <Button variant="outline" asChild>
                     <label htmlFor="file-upload" className="cursor-pointer">
@@ -108,7 +100,6 @@ export function DocumentAnalyzer() {
                     type="file"
                     className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                     onChange={handleFileChange}
-                    accept=".txt"
                     disabled={isLoading}
                   />
                 </div>
