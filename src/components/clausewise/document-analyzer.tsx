@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { LoaderCircle, Sparkles, UploadCloud, FileText, X } from 'lucide-react';
-import { analyzePdfDocument, type AnalysisResult } from '@/app/actions';
+import { analyzeUploadedDocument, type AnalysisResult } from '@/app/actions';
 import { AnalysisDisplay } from './analysis-display';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
@@ -38,7 +38,7 @@ export function DocumentAnalyzer() {
     const formData = new FormData();
     formData.append('file', file);
 
-    const { data, error } = await analyzePdfDocument(formData);
+    const { data, error } = await analyzeUploadedDocument(formData);
 
     if (error) {
       toast({
