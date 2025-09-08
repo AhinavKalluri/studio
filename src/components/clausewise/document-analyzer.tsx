@@ -57,6 +57,7 @@ export function DocumentAnalyzer() {
   const clearFile = () => {
     setFile(null);
     setFileName('');
+    setAnalysis(null);
   };
 
 

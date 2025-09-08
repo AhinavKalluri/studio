@@ -1,0 +1,55 @@
+diff --git a/node_modules/pdf-parse/lib/pdf-parse.js b/node_modules/pdf-parse/lib/pdf-parse.js
+index 037f89f..0909923 100644
+--- a/node_modules/pdf-parse/lib/pdf-parse.js
++++ b/node_modules/pdf-parse/lib/pdf-parse.js
+@@ -10,7 +10,7 @@
+ 'use strict';
+ 
+ const path = require('path');
+-const { execFile } = require('child_process');
++const { execFileSync } = require('child_process');
+ 
+ const PDF_INFO_COMMAND = 'pdfinfo';
+ const PDF_TO_TEXT_COMMAND = 'pdftotext';
+@@ -29,13 +29,9 @@
+ 
+ function getPdfInfo(dataBuffer, options) {
+ 	return new Promise((resolve, reject) => {
+-		execFile(PDF_INFO_COMMAND, ['-'], {
+-			encoding: 'latin1',
+-			maxBuffer: options.max,
+-		}, (error, stdout, stderr) => {
+-			if (error) {
+-				return reject(error);
+-			}
++		try {
++			const stdout = execFileSync(PDF_INFO_COMMAND, ['-'], { input: dataBuffer, encoding: 'latin1', maxBuffer: options.max });
+ 			return resolve(stdout);
+-		}).stdin.write(dataBuffer);
++		} catch (error) {
++			return reject(error);
++		}
+ 	});
+ }
+ 
+@@ -51,13 +47,9 @@
+ 		args.push(dataBuffer);
+ 	}
+ 
+-	execFile(PDF_TO_TEXT_COMMAND, args, {
+-		encoding: 'latin1',
+-		maxBuffer: options.max,
+-	}, (error, stdout, stderr) => {
+-		if (error) {
+-			return reject(error);
+-		}
++	try {
++		const stdout = execFileSync(PDF_TO_TEXT_COMMAND, args, { input: dataBuffer, encoding: 'latin1', maxBuffer: options.max });
+ 		return resolve(stdout);
+-	}).stdin.write(dataBuffer);
++	} catch (error) {
++		return reject(error);
++	}
+ });
+ }
+ 

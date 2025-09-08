@@ -89,7 +89,7 @@ export async function analyzeDocument(
     // 1. Run classification first to check for unreadable documents
     const classification = await classifyLegalDocument({ text: documentText });
     if (classification.category === 'Unreadable Document') {
-        return { data: null, error: 'The uploaded file does not contain readable text. Please upload a plain text file (.txt, .md, etc.).' };
+        return { data: null, error: 'The uploaded file does not contain readable text. Please try again with a different file.' };
     }
     if (!classification.isLegal) {
         return { data: { classification, entities: { parties: [], dates: [], obligations: [], monetaryValues: [], legalTerms: [] }, clauses: [] }, error: null };
