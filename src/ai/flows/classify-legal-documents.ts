@@ -38,6 +38,8 @@ const prompt = ai.definePrompt({
   output: {schema: ClassifyLegalDocumentOutputSchema},
   prompt: `You are an expert in legal document classification. Given the text of a legal document, you will classify it into one of the following categories: NDA, Lease Agreement, Employment Contract, Service Agreement, Other.
 
+If the document text appears to be unreadable or gibberish (which may happen with incorrect file uploads), classify it as "Unreadable Document".
+
 Document Text:
 {{text}}`,
 });

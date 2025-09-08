@@ -1,13 +1,14 @@
 'use server';
 
+import type { ClassifyLegalDocumentInput, ClassifyLegalDocumentOutput } from '@/ai/flows/classify-legal-documents';
 import {
   classifyLegalDocument,
 } from '@/ai/flows/classify-legal-documents';
-import type { ClassifyLegalDocumentOutput } from '@/ai/flows/classify-legal-documents';
+import type { ExtractKeyEntitiesInput, ExtractKeyEntitiesOutput } from '@/ai/flows/extract-key-entities';
 import {
   extractKeyEntities,
 } from '@/ai/flows/extract-key-entities';
-import type { ExtractKeyEntitiesOutput } from '@/ai/flows/extract-key-entities';
+import type { SimplifyLegalClauseInput } from '@/ai/flows/simplify-legal-clauses';
 import {
   simplifyLegalClause,
 } from '@/ai/flows/simplify-legal-clauses';
@@ -52,7 +53,14 @@ export async function analyzeDocument(
   }
 
   try {
-    // 1. Split text into clauses
+    // 1. Run classification first to check for unreadable documents
+    const classification = await classifyLegalDocument({ text: documentText });
+    if (classification.category === 'Unreadable Document') {
+        return { data: null, error: 'The uploaded file does not contain readable text. Please upload a plain text file (.txt, .md, etc.).' };
+    }
+
+
+    // 2. Split text into clauses
     const clauses = documentText
       .split(/\n\s*\n/)
       .map(s => s.trim())
@@ -62,13 +70,10 @@ export async function analyzeDocument(
       return { data: null, error: 'Could not identify any clauses in the document. Please ensure clauses are separated by a blank line.' };
     }
 
-    // 2. Run classification and entity extraction in parallel
-    const [classificationPromise, entitiesPromise] = [
-      classifyLegalDocument({ text: documentText }),
-      extractKeyEntities({ documentText }),
-    ];
+    // 3. Run entity extraction
+    const entitiesPromise = extractKeyEntities({ documentText });
 
-    // 3. Run clause simplification for all clauses in parallel
+    // 4. Run clause simplification for all clauses in parallel
     const simplificationPromises = clauses.map(clause =>
       simplifyLegalClause({
         legalClause: clause,
@@ -76,14 +81,13 @@ export async function analyzeDocument(
       })
     );
 
-    // 4. Await all promises
-    const [classification, entities, simplifiedClauses] = await Promise.all([
-      classificationPromise,
+    // 5. Await remaining promises
+    const [entities, simplifiedClauses] = await Promise.all([
       entitiesPromise,
       Promise.all(simplificationPromises),
     ]);
 
-    // 5. Combine original clauses with their simplified versions
+    // 6. Combine original clauses with their simplified versions
     const analyzedClauses: AnalyzedClause[] = clauses.map((original, index) => ({
       original,
       simplified: simplifiedClauses[index].simplifiedClause,
