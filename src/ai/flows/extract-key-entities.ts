@@ -52,7 +52,7 @@ const extractKeyEntitiesPrompt = ai.definePrompt({
   - Monetary values
   - Legal terms
 
-  Document Text: {{{text}}}
+  Document Text: {{text}}
 
   Return the extracted entities in the specified JSON format.`,
 });
