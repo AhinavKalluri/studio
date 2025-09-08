@@ -69,7 +69,7 @@ export function DocumentAnalyzer() {
             <CardHeader>
               <CardTitle className="font-headline text-3xl">Analyze Your Document</CardTitle>
               <CardDescription>
-                Upload your legal document (PDF or .txt) below. The AI will classify it, extract key entities, and simplify complex clauses.
+                Upload your legal document (.txt or .md) below. The AI will classify it, extract key entities, and simplify complex clauses.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -100,7 +100,7 @@ export function DocumentAnalyzer() {
                     className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                     onChange={handleFileChange}
                     disabled={isLoading}
-                    accept=".pdf,.txt,.md"
+                    accept=".txt,.md"
                   />
                 </div>
               )}

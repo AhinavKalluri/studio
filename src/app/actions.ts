@@ -13,7 +13,6 @@ import {
   simplifyLegalClause,
 } from '@/ai/flows/simplify-legal-clauses';
 import { z } from 'zod';
-import pdf from 'pdf-parse';
 
 
 // Clause simplification often fails on short, non-legal text.
@@ -60,13 +59,10 @@ export async function analyzePdfDocument(
         const buffer = Buffer.from(arrayBuffer);
         
         let documentText = '';
-        if (file.type === 'application/pdf') {
-            const pdfData = await pdf(buffer);
-            documentText = pdfData.text;
-        } else if (file.type.startsWith('text/')) {
+        if (file.type.startsWith('text/')) {
             documentText = buffer.toString('utf-8');
         } else {
-            return { data: null, error: `Unsupported file type: ${file.type}. Please upload a PDF or plain text file.` };
+            return { data: null, error: `Unsupported file type: ${file.type}. Please upload a .txt or .md file.` };
         }
 
         return await analyzeDocument(documentText);
