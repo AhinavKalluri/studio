@@ -2,12 +2,12 @@
 
 import {
   classifyLegalDocument,
-  ClassifyLegalDocumentOutput,
 } from '@/ai/flows/classify-legal-documents';
+import type { ClassifyLegalDocumentOutput } from '@/ai/flows/classify-legal-documents';
 import {
   extractKeyEntities,
-  ExtractKeyEntitiesOutput,
 } from '@/ai/flows/extract-key-entities';
+import type { ExtractKeyEntitiesOutput } from '@/ai/flows/extract-key-entities';
 import {
   simplifyLegalClause,
 } from '@/ai/flows/simplify-legal-clauses';
@@ -29,8 +29,16 @@ export type AnalyzedClause = z.infer<typeof AnalyzedClauseSchema>;
 
 // Define the final analysis output structure
 const AnalysisResultSchema = z.object({
-  classification: ClassifyLegalDocumentOutput,
-  entities: ExtractKeyEntitiesOutput,
+  classification: z.object({
+    category: z.string(),
+  }),
+  entities: z.object({
+    parties: z.array(z.string()),
+    dates: z.array(z.string()),
+    obligations: z.array(z.string()),
+    monetaryValues: z.array(z.string()),
+    legalTerms: z.array(z.string()),
+  }),
   clauses: z.array(AnalyzedClauseSchema),
 });
 export type AnalysisResult = z.infer<typeof AnalysisResultSchema>;
