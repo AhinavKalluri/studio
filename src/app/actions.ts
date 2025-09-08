@@ -127,7 +127,7 @@ export async function analyzeDocument(
     }
 
     // 3. Run entity extraction
-    const entitiesPromise = extractKeyEntities({documentText});
+    const entitiesPromise = extractKeyEntities({text: documentText});
 
     // 4. Run clause simplification for all clauses in parallel
     const simplificationPromises = clauses.map(clause =>

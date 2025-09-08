@@ -12,7 +12,7 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const ExtractKeyEntitiesInputSchema = z.object({
-  documentText: z.string().describe('The text content of the legal document.'),
+  text: z.string().describe('The text content of the legal document.'),
 });
 export type ExtractKeyEntitiesInput = z.infer<
   typeof ExtractKeyEntitiesInputSchema
@@ -52,7 +52,7 @@ const extractKeyEntitiesPrompt = ai.definePrompt({
   - Monetary values
   - Legal terms
 
-  Document Text: {{{documentText}}}
+  Document Text: {{{text}}}
 
   Return the extracted entities in the specified JSON format.`,
 });
